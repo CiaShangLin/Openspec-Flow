@@ -1,0 +1,58 @@
+#!/bin/sh
+# 檢查 commit message 是否符合專案的 commit 格式
+#
+# 標準格式:
+#   [Type] YYYY/M/D            Type: Feature|Fix|Refactor|Clean|Docs|Remove
+#   1.具體描述（編號後不加空格、結尾不加句號）
+#
+# Upgrade 格式:
+#   [Upgrade] YYYY/M/D vX.X.X(BUILD_NUMBER)
+#   1.舊SUPER值->新SUPER值
+
+MSG_FILE="$1"
+FIRST_LINE=$(sed -n '1p' "$MSG_FILE")
+
+# git 自動產生的訊息直接放行
+case "$FIRST_LINE" in
+    Merge*|Revert*|fixup!*|squash!*) exit 0 ;;
+esac
+
+DATE_RE='[0-9]{4}/(1[0-2]|[1-9])/(3[01]|[12][0-9]|[1-9])'
+
+fail() {
+    echo "commit-msg hook: commit message 不符合專案的 commit 格式" >&2
+    echo "  問題：$1" >&2
+    echo "" >&2
+    echo "  正確格式範例：" >&2
+    echo "    [Fix] 2026/7/4" >&2
+    echo "    1.修復 SearchFragment 搜尋結果為空時 crash 問題" >&2
+    exit 1
+}
+
+if ! echo "$FIRST_LINE" | grep -qE "^\[(Feature|Fix|Refactor|Clean|Docs|Remove)\] ${DATE_RE}\$" \
+   && ! echo "$FIRST_LINE" | grep -qE "^\[Upgrade\] ${DATE_RE} v[0-9]+(\.[0-9]+)*\([0-9]+\)\$"; then
+    fail "第一行須為「[Type] YYYY/M/D」（日期不補零），目前是：$FIRST_LINE"
+fi
+
+ITEM_COUNT=0
+BODY_STARTED=0
+while IFS= read -r line; do
+    case "$line" in
+        '#'*) continue ;;
+    esac
+    if [ -z "$line" ]; then
+        fail "標題與條列內容之間不可有空白行"
+    fi
+    BODY_STARTED=1
+    ITEM_COUNT=$((ITEM_COUNT + 1))
+    echo "$line" | grep -qE '^[0-9]+\.[^ ]' \
+        || fail "條列行須為「N.描述」且編號後不加空格，目前是：$line"
+    echo "$line" | grep -qE '(。|\.)$' \
+        && fail "條列行結尾不加句號，目前是：$line"
+done <<EOF
+$(sed -n '2,$p' "$MSG_FILE")
+EOF
+
+[ "$ITEM_COUNT" -ge 1 ] || fail "缺少條列描述，至少需要一行「1.描述」"
+
+exit 0

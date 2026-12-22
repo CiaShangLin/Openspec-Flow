@@ -4,17 +4,9 @@ description: 開發備忘錄。當用戶說「記一下」、「這個之後再�
 effort: low
 ---
 
-# flow-note：開發備忘錄
-
-純備忘錄，給用戶自己翻閱提醒用。開發途中發現超出當前 Task 範圍的缺陷、
-或需等其他功能完成才能動工的修改，先記下來，之後由用戶自行決定
-何時走 `/flow-discuss` 建立新 change 處理。
-
-**不做跨 skill 自動整合**：flow-discuss / flow-finish 不會主動讀取
-backlog，記錄與消化的節奏完全由用戶掌控。
-
-開始前依 `flow-conventions` skill「執行前檢查」的第 1、2 項（plugin 安裝時名稱帶前綴，例如 `<plugin>:flow-conventions`；環境沒有 Skill 工具時讀同層 `../flow-conventions/SKILL.md`）確認專案已
-初始化 OpenSpec；未初始化就停下並建議 `/flow-init`，不自行建立 `openspec/`。
+# 開發備忘錄
+先載入同套件 flow-conventions（含適用的 plugin 前綴，無 Skill 工具讀 ../flow-conventions/SKILL.md），依共用提問、錯誤與提交規則。執行 F preflight note。
+只處理 openspec/backlog.md。不中斷原任務，不延伸討論、修復、建 change 或 commit。discuss、finish 不自動讀取。
 
 ## 記錄檔
 
@@ -27,25 +19,10 @@ backlog，記錄與消化的節奏完全由用戶掌控。
 開發途中發現、留待之後建立新 change 處理的項目，由 /flow-note 維護。
 ```
 
-## 三種模式（依用戶輸入判斷）
-
-### 1. 記錄（輸入帶有要記的內容）
-
-1. 從用戶敘述萃取**標題**（簡短動詞句）與**描述**（一到數行，保留關鍵情境）。
-2. 判斷**類型**（feature / bug-fix / refactor）；不明確時依
-   `flow-conventions` 的「提問協定」問一次。
-3. **來源**自動偵測，不要問用戶：
-   - `git branch --show-current` 取得當前分支，對照
-     `openspec/changes/*/.flow.yaml` 的 `branch` 欄位，找到就填
-     `<change-name>（實作中發現）`。
-   - 對不到 change 就填分支名；不在 git repo 或偵測失敗填「無」。
-4. **前置依賴**：用戶敘述有「等 XX 做完」「要先有 XX」才填，否則填「無」。
-5. 依下方格式 append 到 `openspec/backlog.md` 末尾。
-6. 回覆一句「已記錄到 openspec/backlog.md」即結束，讓用戶回到原本的工作。
-
-條目格式：
-
+## 記錄
+萃取簡短動詞標題與關鍵情境，類型不明問 feature／bug-fix／refactor。來源自動用 `git branch --show-current` 比對 active .flow.yaml 的 branch，匹配填「<change-name>（實作中發現）」，否則填分支，失敗填無。僅明示依賴才填前置。依範例以當日日期附加在末尾，只答已記錄到 openspec/backlog.md。
 ```markdown
+
 ## 補上 Ktlint 自動修復功能
 - 類型: bug-fix
 - 記錄日期: 2026-07-17
@@ -55,8 +32,6 @@ backlog，記錄與消化的節奏完全由用戶掌控。
 
 Ktlint 在 XXX 情境下會誤報，需要補上自動修復邏輯。
 ```
-
-狀態值固定三種：`待處理`、`已轉 change`、`已完成`。
 
 ### 2. 查看（無內容，或說「看一下備忘錄」）
 
@@ -72,12 +47,3 @@ Ktlint 在 XXX 情境下會誤報，需要補上自動修復邏輯。
   已轉 change 時若知道 change 名稱，順手在狀態後標注
   （例：`已轉 change（fix-ktlint-autofix）`）。
 - 比對不到或有多條相似 → 列出候選讓用戶挑，不猜。
-
-## NEVER
-
-- **NEVER 自動 commit backlog.md**——只寫檔。實作途中工作區常是髒的，
-  插入 commit 會打亂節奏；讓它跟著用戶之後的 commit 自然進版。
-- **NEVER 記錄完延伸討論或動手修那個問題**——這個 skill 的價值就是
-  「記下來、不中斷」，記完立刻讓用戶回到原本的 Task。
-- **NEVER 猜測狀態更新的對象**——比對不到條目就列候選詢問。
-- **NEVER 未經用戶明確要求刪除條目**——完成用狀態標記，保留紀錄。

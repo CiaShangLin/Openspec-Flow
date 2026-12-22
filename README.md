@@ -6,7 +6,7 @@
 
 這是個人 workflow 擴充，不是 OpenSpec 的官方建議流程。各 skills 會共用
 [`flow-conventions`](flow-conventions/SKILL.md) skill（`user-invocable: false`）的提問協定、
-`.flow.yaml` 狀態格式、commit 規則與錯誤處理；驗收專屬規則在 `flow-verify/references/`。
+commit 規則、執行前檢查與唯讀檢查腳本；驗收專屬規則在 `flow-verify/references/`。
 
 ## 內容
 
@@ -14,14 +14,14 @@
 
 | 目錄 | 用途 |
 | --- | --- |
-| `flow-init/` | 導入與重新檢查：確認依賴、必要時執行 `openspec init`，補齊 `config.yaml` 的 context／rules／operations 與 commit 格式；可重複執行，只補差異。 |
-| `flow-discuss/` | 以自由對話理解需求，建議 explore、架構評估、proposal 或既有 change 更新路線；確認後才建立或修改 OpenSpec artifacts。 |
+| `flow-init/` | 導入與重新檢查：確認依賴、必要時執行 `openspec init`，補齊 `config.yaml` 的 context／rules／operations 與 commit 格式；專案的 commit 格式與內建範本一致時，可另行確認安裝 [commit-msg hook](flow-init/assets/commit-msg)；可重複執行，只補差異。 |
+| `flow-discuss/` | 以自由對話理解需求，建議 explore、架構評估、proposal 或既有 change 更新路線；確認後才建立或修改 OpenSpec artifacts，文件定稿後直接 commit + push。 |
 | `flow-apply/` | 依 change 類型建立分支或 worktree（可帶 `-b`／`-w` 直接指定，免問），委派 `openspec-apply-change` 實作 tasks；遇到規格偏差或未知異常時先探索／診斷，完成後可建立語意化 checkpoint。 |
-| `flow-verify/` | 依使用者選定項目執行單元測試、文件註解與 code review，每項派獨立 subagent 並帶入對應 effort，並記錄本輪驗收結果。review findings 列成編號清單附建議（改 code／改 spec+code／改 spec／不處理），由使用者逐條決定後才修正；中斷後若程式碼未變，可只跑剩下的項目。 |
-| `flow-finish/` | 檢查驗收、提交剩餘的驗收修正、tasks 未全勾時可選擇代為勾選並 commit 後繼續、同步 delta specs、archive change 並推送，最後每次由使用者決定本地合併、建立 PR 或保留分支；不限 GitHub，中斷後可續跑。 |
+| `flow-verify/` | 依使用者選定項目執行單元測試、文件註解與 code review，每項派獨立 subagent 並帶入對應 effort，並記錄本輪驗收結果。review findings 列成編號清單，嚴重度統一標為【高】【中】【低】並附建議（改 code／改 spec+code／改 spec／不處理），由使用者逐條決定後才修正；中斷後若程式碼未變，可只跑剩下的項目。 |
+| `flow-finish/` | 檢查驗收、提交剩餘的驗收修正、tasks 未全勾時可代為勾選並 commit 後繼續（預設）、同步 delta specs、archive change 並推送，最後每次由使用者決定本地合併、建立 PR 或保留分支；不限 GitHub，中斷後可續跑。 |
 | `flow-note/` | 開發途中的備忘錄，記到 `openspec/backlog.md`，不自動整合進其他 skill。 |
 | `flow-help/` | 導覽入口，說明各 skill 用途、觸發時機與驗收工具設定速查。 |
-| `flow-conventions/` | 所有 flow skill 共用的規範（`user-invocable: false`，由其他 flow skill 載入）：提問協定、`.flow.yaml` 結構、`config.yaml` 的 `flow:` 區塊、執行前檢查、commit 規則、錯誤處理原則。分支命名在 `flow-apply`，平台偵測與驗收工具委派在 `flow-verify/references/verify-tools.md`。 |
+| `flow-conventions/` | 所有 flow skill 共用的規範（`user-invocable: false`，由其他 flow skill 載入）：執行前檢查、提問協定、commit 規則與必要依賴；`scripts/flow.py` 是唯讀檢查工具，負責前置條件、Git 暫存範圍、驗收與歸檔狀態及平台工具。分支與工作區規則在 `flow-apply`，遠端主機判斷在 `flow-finish`，驗收工具設定在 `flow-verify/references/verify-tools.md`。 |
 
 ## 使用方式
 
@@ -53,6 +53,7 @@
 | 依賴 | 安裝 |
 | --- | --- |
 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) CLI | `npm install -g @fission-ai/openspec@latest` |
+| Python 3.10+ 與 [PyYAML](https://pypi.org/project/PyYAML/) | `python -m pip install PyYAML` |
 | [Matt Pocock skills](https://github.com/mattpocock/skills)（`grill-me`、`improve-codebase-architecture`、`diagnosing-bugs`、`code-review`） | Claude Code：`claude plugin install mattpocock-skills@claude-plugins-official`；其他環境：`npx skills@latest add mattpocock/skills` |
 
 選用依賴（缺少不阻擋）：
@@ -63,6 +64,9 @@
 | 任何可建立 skill 的工具 | 驗收缺少對應平台的工具時，可當場建立；沒有時改為文字提示 |
 
 flow 不依賴 superpowers。
+
+檢查腳本隨 skill 安裝，不需要複製到專案。可在專案根目錄執行
+`python "<skills 目錄>/flow-conventions/scripts/flow.py" --help` 查看子命令；輸出為 JSON，失敗時以非零狀態退出。
 
 接著在專案目錄執行 `/flow-init`。它會檢查依賴、在需要時執行
 `openspec init --language zh-TW`（同時安裝 openspec-* skills），並補齊 flow 需要的
@@ -75,10 +79,23 @@ flow 不依賴 superpowers。
 - **實作與規劃保持同步。** 發現規格偏差時先暫停、探索並更新規劃；未知或不穩定的失敗先建立可重現的診斷回路。
 - **驗收與整合分離。** `flow-apply` 的 checkpoint 只保存實作；`flow-verify` 與 `flow-finish` 皆由使用者另行明確觸發。
 - **設定集中在專案。** 所有 flow 設定只放 `openspec/config.yaml`；commit 訊息依 `flow.commit`（專案的 commit skill 或格式）產生，不寫死在 skill 裡，被 hook 擋下時不得繞過。
-- **push 與整合由使用者決定。** apply 與 verify 不主動 push，留給使用者先看 diff；finish 每次詢問要本地合併、建立 PR 或保留分支，不綁定 GitHub。
+- **push 與整合由使用者決定。** apply 與 verify 不主動 push 實作變更，留給使用者先看 diff；discuss 定稿的文件則直接 push；finish 每次詢問要本地合併、建立 PR 或保留分支，不綁定 GitHub。
 - **review 結論由使用者決定。** 每條 finding 附建議（改 code、改 spec、兩者或不處理），使用者回覆前不修改任何內容。
 
 ## 更新日誌
+
+### 2026-12-22
+
+**新增**
+- `flow-conventions/scripts/`：唯讀檢查腳本，涵蓋執行前檢查、Git 暫存範圍、驗收狀態與續跑判斷、歸檔路徑及平台工具；**新增必要依賴 Python 3.10+ 與 PyYAML**。
+- `flow-init`：專案的 commit 格式與內建範本一致時，可預覽並選用安裝 commit-msg hook；更新既有 hook 前先備份，專案外的共用 hook 只檢查不修改。
+
+**變更**
+- 精簡八個 flow skill 的說明，將可重複的判斷移到檢查腳本。
+- `flow-discuss`：文件定稿後直接 commit + push，不再另外詢問 push。
+- `flow-verify`：code-review findings 的嚴重度統一標為【高】【中】【低】，並依嚴重度排序；哪些成員需要文件註解改由註解工具判斷。
+- `flow-finish`：tasks 未全勾時，「勾選並 commit 後繼續」改為第一個選項與預設；整合方式與分支清理的選項順序固定，預設仍為保留。
+- 流程圖的 `flow-finish` 改標示實際執行的 `openspec archive`。
 
 ### 2026-11-03
 

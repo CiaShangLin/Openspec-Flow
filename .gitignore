@@ -2,3 +2,5 @@
 .codex/
 
 ref/
+
+__pycache__/
