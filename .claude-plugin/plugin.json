@@ -1,0 +1,22 @@
+{
+  "name": "openspec-flow",
+  "version": "4.8.3",
+  "description": "以 OpenSpec 為基礎的流程編排 skills：需求討論、實作、驗收與收尾",
+  "author": {
+    "name": "CiaShangLin",
+    "url": "https://github.com/CiaShangLin"
+  },
+  "homepage": "https://github.com/CiaShangLin/Openspec-Flow",
+  "repository": "https://github.com/CiaShangLin/Openspec-Flow",
+  "license": "MIT",
+  "skills": [
+    "./flow-init",
+    "./flow-discuss",
+    "./flow-apply",
+    "./flow-verify",
+    "./flow-finish",
+    "./flow-note",
+    "./flow-help",
+    "./flow-conventions"
+  ]
+}

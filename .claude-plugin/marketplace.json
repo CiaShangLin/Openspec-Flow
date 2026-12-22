@@ -1,0 +1,14 @@
+{
+  "name": "openspec-flow",
+  "description": "OpenSpec Flow：以 OpenSpec 為基礎的流程編排 skills",
+  "owner": {
+    "name": "CiaShangLin"
+  },
+  "plugins": [
+    {
+      "name": "openspec-flow",
+      "description": "需求討論、實作、驗收與收尾的 OpenSpec 流程 skills",
+      "source": "./"
+    }
+  ]
+}

@@ -43,10 +43,35 @@ commit 規則、執行前檢查與唯讀檢查腳本；驗收專屬規則在 `fl
 
 ## 安裝
 
-把上述 `flow-*` 目錄整組複製進你環境對應的 skills 目錄（例如 Claude Code 的
-`.claude/skills/`），並保持 `flow-conventions/` 與各 `flow-*` 目錄同一層級——
-各 skill 會載入 `flow-conventions` skill 取得共用規範。也可以包進自己的 plugin，
-此時 skill 名稱會帶 plugin 前綴（例如 `<plugin>:flow-conventions`），不影響使用。
+目前版本：**4.8.3**（見[更新日誌](#更新日誌)）。以下方式擇一，不要重複安裝，否則會出現兩套相同的 skill。
+
+### 1. 安裝 skills
+
+**Claude Code**（2.1.275 以上可一行完成）：
+
+```text
+/plugin install openspec-flow --marketplace CiaShangLin/Openspec-Flow
+```
+
+較舊的版本分兩步：
+
+```text
+/plugin marketplace add CiaShangLin/Openspec-Flow
+/plugin install openspec-flow@openspec-flow
+```
+
+以 plugin 安裝時，skill 名稱會帶前綴，例如 `/openspec-flow:flow-init`；本文件其餘部分省略前綴。
+
+**Codex 等其他工具**（在專案目錄執行，依提示選擇要安裝的工具）：
+
+```bash
+npx skills@latest add CiaShangLin/Openspec-Flow --skill '*'
+```
+
+也可以手動把所有 `flow-*` 目錄複製到環境對應的 skills 目錄。八個目錄必須全部安裝並保持在同一層，
+因為各 skill 都會載入 `flow-conventions`。
+
+### 2. 安裝依賴
 
 必要依賴：
 
@@ -68,9 +93,18 @@ flow 不依賴 superpowers。
 檢查腳本隨 skill 安裝，不需要複製到專案。可在專案根目錄執行
 `python "<skills 目錄>/flow-conventions/scripts/flow.py" --help` 查看子命令；輸出為 JSON，失敗時以非零狀態退出。
 
-接著在專案目錄執行 `/flow-init`。它會檢查依賴、在需要時執行
+### 3. 初始化專案
+
+在專案目錄執行 `/flow-init`。它會檢查依賴、在需要時執行
 `openspec init --language zh-TW`（同時安裝 openspec-* skills），並補齊 flow 需要的
 專案設定。之後可隨時重跑，只會列出差異。
+
+### 更新
+
+| 安裝方式 | 指令 |
+| --- | --- |
+| Claude Code plugin | `claude plugin marketplace update openspec-flow && claude plugin update openspec-flow@openspec-flow`，再重新啟動 Claude Code |
+| `npx skills` | 重新執行安裝指令 |
 
 ## 設計原則
 
@@ -84,9 +118,11 @@ flow 不依賴 superpowers。
 
 ## 更新日誌
 
-### 2026-12-22
+### 4.8.3 - 2026-12-22
 
 **新增**
+- 開始使用版本號，並可用 Claude Code plugin 或 `npx skills` 安裝；版本號可能跳號，不代表漏了更新。
+- 新增 MIT 授權。
 - `flow-conventions/scripts/`：唯讀檢查腳本，涵蓋執行前檢查、Git 暫存範圍、驗收狀態與續跑判斷、歸檔路徑及平台工具；**新增必要依賴 Python 3.10+ 與 PyYAML**。
 - `flow-init`：專案的 commit 格式與內建範本一致時，可預覽並選用安裝 commit-msg hook；更新既有 hook 前先備份，專案外的共用 hook 只檢查不修改。
 
@@ -124,3 +160,7 @@ flow 不依賴 superpowers。
 ### 2026-08-09
 
 - 首次發布 OpenSpec Flow skills。
+
+## 授權
+
+[MIT](LICENSE)
