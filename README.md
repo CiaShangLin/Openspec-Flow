@@ -43,7 +43,7 @@ commit 規則、執行前檢查與唯讀檢查腳本；驗收專屬規則在 `fl
 
 ## 安裝
 
-目前版本：**4.8.3**（見[更新日誌](#更新日誌)）。以下方式擇一，不要重複安裝，否則會出現兩套相同的 skill。
+目前版本：**4.8.4**（見[更新日誌](#更新日誌)）。以下方式擇一，不要重複安裝，否則會出現兩套相同的 skill。
 
 ### 1. 安裝 skills
 
@@ -79,7 +79,7 @@ npx skills@latest add CiaShangLin/Openspec-Flow --skill '*'
 | --- | --- |
 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) CLI | `npm install -g @fission-ai/openspec@latest` |
 | Python 3.10+ 與 [PyYAML](https://pypi.org/project/PyYAML/) | `python -m pip install PyYAML` |
-| [Matt Pocock skills](https://github.com/mattpocock/skills)（`grill-me`、`improve-codebase-architecture`、`diagnosing-bugs`、`code-review`） | Claude Code：`claude plugin install mattpocock-skills@claude-plugins-official`；其他環境：`npx skills@latest add mattpocock/skills` |
+| [Matt Pocock skills](https://github.com/mattpocock/skills)（`grilling`、`codebase-design`、`diagnosing-bugs`、`code-review`） | Claude Code：`claude plugin install mattpocock-skills@claude-plugins-official`；其他環境：`npx skills@latest add mattpocock/skills` |
 
 選用依賴（缺少不阻擋）：
 
@@ -117,6 +117,14 @@ flow 不依賴 superpowers。
 - **review 結論由使用者決定。** 每條 finding 附建議（改 code、改 spec、兩者或不處理），使用者回覆前不修改任何內容。
 
 ## 更新日誌
+
+### 4.8.4 - 2026-12-22
+
+**變更**
+- `flow-discuss`：架構評估改用 `codebase-design`，壓力測試改用 `grilling`；原本的 `improve-codebase-architecture` 與 `grill-me` 只允許使用者手動觸發，無法由 flow 委派。必要依賴清單同步更新，兩者都包含在 Matt Pocock skills 內。
+- `flow-finish`：歸檔前先讀取專案的歸檔設定，套用 `config.yaml` 的 `operations.archive.guidance`，並支援新版 OpenSpec 的 `lifecycle` 動作；舊版 CLI 讀不到時略過，不影響歸檔。
+- `flow-apply`、`flow-finish`：修正指向不存在章節與未定義名稱的說明。
+- 三張流程圖的 skill 名稱同步更新。
 
 ### 4.8.3 - 2026-12-22
 

@@ -23,4 +23,4 @@ user-invocable: false
 init 查全部，其餘只在即將使用時查當前可用清單。必要項目缺失就停，提示安裝後重跑 /flow-init。
 - openspec CLI：`npm install -g @fission-ai/openspec@latest`。
 - openspec-explore、openspec-propose、openspec-apply-change、openspec-update-change、openspec-archive-change：初始化後缺失時用 `openspec config profile` 選 core 再 `openspec update`。
-- grill-me、improve-codebase-architecture、diagnosing-bugs、code-review：Claude Code 用 `claude plugin install mattpocock-skills@claude-plugins-official`，其他環境用 `npx skills@latest add mattpocock/skills`。setup-matt-pocock-skills 與建 skill 工具選用。
+- grilling、codebase-design、diagnosing-bugs、code-review：Claude Code 用 `claude plugin install mattpocock-skills@claude-plugins-official`，其他環境用 `npx skills@latest add mattpocock/skills`。setup-matt-pocock-skills 與建 skill 工具選用。

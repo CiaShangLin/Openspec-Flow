@@ -38,7 +38,7 @@ argument-hint: "[change-name] [-b | -w]"
 
 - **程式碼仍符合既有規劃** → 修正 code、通過 regression test 與原始 feedback loop，
   再回到 `openspec-apply-change`。
-- **規劃錯誤或缺漏** → 走第 4.1 節，探索並更新 artifacts 後續跑。
+- **規劃錯誤或缺漏** → 依本節開頭的設計衝突流程，探索並更新 artifacts 後續跑。
 - **超出目前 change 範圍的架構債或後續工作** → 建議 `/flow-note` 或另開 change；
   不得靜默混入目前 task。
 

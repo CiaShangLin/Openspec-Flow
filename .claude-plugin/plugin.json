@@ -1,6 +1,6 @@
 {
   "name": "openspec-flow",
-  "version": "4.8.3",
+  "version": "4.8.4",
   "description": "以 OpenSpec 為基礎的流程編排 skills：需求討論、實作、驗收與收尾",
   "author": {
     "name": "CiaShangLin",

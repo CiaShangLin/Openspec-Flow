@@ -12,7 +12,7 @@ description: Use when 使用者要求開始或繼續 OpenSpec 的需求討論、
 | 訊號 | 建議路線 | 使用 skill |
 |---|---|---|
 | 需求模糊、方案未定、可行性未知、多個取捨未收斂 | 探索 | `openspec-explore` |
-| 跨模組耦合、責任邊界不清、概念混亂、難測試、改一處壞多處 | 架構評估 | `improve-codebase-architecture` |
+| 跨模組耦合、責任邊界不清、概念混亂、難測試、改一處壞多處 | 架構評估 | `codebase-design` |
 | 目標、範圍與成功條件已足夠明確，準備建立規劃 | 建立 change | `openspec-propose` |
 | 既有 active change 的決策、設計或 scope 需要調整 | 探索後更新 | `openspec-explore` → `openspec-update-change` |
 
@@ -26,7 +26,7 @@ description: Use when 使用者要求開始或繼續 OpenSpec 的需求討論、
 回報已確認決策、更新摘要、本輪差異和待決風險，依序單選：
 1. 文件定稿，commit + push。
 2. 繼續釐清／補需求（預設）。自由討論 openspec-explore。
-3. 壓力測試。已有方案才限定主題呼叫 grill-me 一輪，整理採用與否、理由、決策、風險和待更新文件。
+3. 壓力測試。已有方案才限定主題呼叫 grilling 一次，整理採用與否、理由、決策、風險和待更新文件。
 4. 重新評估範圍或架構。目標改變、跨模組或方案不可行時說明訊號，問探索／架構評估／新 change／保留原案另記待辦。只建議 /flow-note，不自動記錄。
 
 非定稿時按上述更新規則回填已確認結論再回選單。只有選 1 才展示最終問題、目標、設計、產物、風險與排除範圍，核對 changeRoot，依共用規則只提交該 change 的文件與 P。成功直接 push 不再問；已有 upstream 用 `git push`，否則 `git push -u origin <branch>`。缺 origin 或 detached HEAD 停止。回報結果並提示 `/flow-apply <name>`。

@@ -35,7 +35,17 @@ effort: medium
     完成後重新讀 tasks 確認已無 `- [ ]`，再往下執行 archive。
 - 全部完成 → 不提問。
 
-沒有停止時，直接執行：
+沒有停止時，先讀取一次專案的歸檔設定：
+
+```bash
+openspec instructions archive --change "<name>" --json
+```
+- 指令失敗或輸出不是 JSON（例如舊版 CLI）→ 告知已略過歸檔設定，照常歸檔。
+- `context`、`operationGuidance` → 套用適用的項目；與使用者的選擇或本流程的路徑、指令、提問、push 授權衝突時，以後者為準並說明。
+- `lifecycleError` → 顯示 `issues` 與 `fix` 後停止，不歸檔。
+- `lifecycle` → 依其 `handling` 處理：`before` 在歸檔前、`completed` 在下方寫入 P 之後，各一次；動作要求暫停就停。
+
+再執行：
 
 ```bash
 openspec archive <name> --yes --json
@@ -77,7 +87,7 @@ worktree 先回主 repo（`git -C "$(git rev-parse --git-common-dir)/.." rev-par
 
 從續跑進入時，使用第 5 步保存的 `PR_NUMBER`。
 
-- **可使用主機 CLI** 且 `FLOW_PATH` 有 `base_branch` → 確認 PR 的目標分支，不同就以 CLI
+- **可使用主機 CLI** 且 `P` 有 `base_branch` → 確認 PR 的目標分支，不同就以 CLI
   校正（例如 `gh pr edit <PR_NUMBER> --base <base_branch>`）。其他主機略過校正。
 
 依提問協定單選：
